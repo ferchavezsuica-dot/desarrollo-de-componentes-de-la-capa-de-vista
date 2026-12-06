@@ -1,0 +1,32 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "surtia-dev",
+  "instructions": ["AGENTS.md", "spec.md", "plan.md", "tasks.md"],
+  "references": {
+    "docs": {
+      "path": "docs",
+      "description": "Requisitos, modelo de datos, API, pruebas y decisiones de SURTIA"
+    }
+  },
+  "permission": {
+    "edit": "allow",
+    "bash": {
+      "*": "ask",
+      "npm run lint": "allow",
+      "npm run format": "allow",
+      "npm run test": "allow",
+      "npm run test:*": "allow",
+      "npm run dev": "ask",
+      "npm run db:setup": "ask",
+      "git status": "allow",
+      "git diff*": "allow",
+      "git log*": "allow",
+      "git *": "ask",
+      "rm *": "deny",
+      "sudo *": "deny"
+    },
+    "webfetch": "allow",
+    "websearch": "ask"
+  },
+  "formatter": false
+}

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SURTIA · POS.NET</title>
+    <link rel="stylesheet" href="/shared/css/base.css" />
+    <link rel="stylesheet" href="/pos/css/pos.css" />
+  </head>
+  <body class="pos-page">
+    <div class="pos-shell">
+      <header class="pos-topbar">
+        <a class="pos-brand" href="/">
+          <span class="logo-mark" data-icon="logo"></span>
+          <span>SURTIA POS</span>
+        </a>
+
+        <div class="pos-topbar-right">
+          <label class="pos-store">
+            <span data-icon="store"></span>
+            <select id="tienda"></select>
+          </label>
+          <span id="caja-status" class="status-pill closed">
+            <span class="dot"></span> Caja
+          </span>
+          <button class="icon-btn plain" type="button" title="Carrito">
+            <span data-icon="cart"></span>
+          </button>
+          <button class="icon-btn plain" type="button" title="Notificaciones">
+            <span data-icon="bell"></span>
+          </button>
+          <div class="user-chip">
+            <span class="avatar" id="user-avatar">—</span>
+            <span class="user-meta">
+              <strong id="user-label">—</strong>
+              <small>Cajero</small>
+            </span>
+          </div>
+          <button id="logout" class="icon-btn plain" type="button" title="Salir">
+            <span data-icon="logout"></span>
+          </button>
+        </div>
+      </header>
+
+      <div class="pos-titlebar">
+        <div>
+          <span class="eyebrow">Caja rápida</span>
+          <h1 id="pos-title">Punto de venta</h1>
+          <p>Escanea o busca productos, arma el pedido y cobra en segundos.</p>
+        </div>
+        <div class="pos-status">
+          <span class="status-pill">
+            <span class="dot"></span> <span id="product-count">0 productos</span>
+          </span>
+        </div>
+      </div>
+
+      <div id="error" class="error"></div>
+
+      <div class="pos-searchbar">
+        <label class="search-pill">
+          <span data-icon="search"></span>
+          <input
+            id="search"
+            type="search"
+            placeholder="Buscar productos por código, código de barras o nombre"
+            autocomplete="off"
+            autofocus
+          />
+        </label>
+        <button id="btn-search" class="icon-btn" type="button" title="Buscar">
+          <span data-icon="filter"></span>
+        </button>
+      </div>
+
+      <div class="pos-categories" id="categories">
+        <button class="chip active" data-filter="todos" type="button">Todos</button>
+        <button class="chip" data-filter="stock" type="button">Con stock</button>
+        <button class="chip" data-filter="bajo" type="button">Stock bajo</button>
+        <button class="chip" data-filter="vencer" type="button">Por vencer</button>
+      </div>
+
+      <div class="pos-layout">
+        <section>
+          <div id="product-grid" class="product-grid"></div>
+          <div id="products-empty" class="empty-state hidden">
+            <span class="empty-icon" data-icon="box"></span>
+            <strong>Sin productos</strong>
+            <span class="small">Prueba con otro código o nombre.</span>
+          </div>
+        </section>
+
+        <aside class="pos-summary">
+          <div class="order-card">
+            <div class="order-head">
+              <div>
+                <h2>Pedido</h2>
+                <div class="order-client">Cliente final</div>
+              </div>
+              <span class="badge" id="order-count">0 items</span>
+            </div>
+
+            <div class="order-meta">
+              <div class="order-meta-row">
+                <span>Productos</span><strong id="order-items">0</strong>
+              </div>
+              <div class="order-meta-row">
+                <span>Subtotal</span><strong id="subtotal">S/ 0.00</strong>
+              </div>
+              <div class="order-meta-row total">
+                <span>Total</span><strong id="total">S/ 0.00</strong>
+              </div>
+            </div>
+
+            <div class="payment-title">Medio de pago</div>
+            <div class="payment-grid" id="payment-grid">
+              <button class="payment-btn active" data-metodo="EFECTIVO" type="button">
+                <span data-icon="wallet"></span><span>Efectivo</span>
+              </button>
+              <button class="payment-btn" data-metodo="YAPE" type="button">
+                <span data-icon="smartphone"></span><span>Yape</span>
+              </button>
+              <button class="payment-btn" data-metodo="PLIN" type="button">
+                <span data-icon="smartphone"></span><span>Plin</span>
+              </button>
+              <button class="payment-btn" data-metodo="TARJETA" type="button">
+                <span data-icon="creditCard"></span><span>Tarjeta</span>
+              </button>
+            </div>
+
+            <div id="cash-row" class="field" style="margin-top: 0.8rem">
+              <label for="cash">Efectivo recibido</label>
+              <input id="cash" type="number" min="0" step="0.01" value="0" />
+            </div>
+
+            <div class="change-line">
+              <span id="change-label">Vuelto</span>
+              <strong id="change">S/ 0.00</strong>
+            </div>
+
+            <div id="sale-error" class="error"></div>
+            <button id="confirm" class="btn pay-btn block" type="button" disabled>
+              Pagar
+            </button>
+          </div>
+
+          <div class="order-card">
+            <div class="section-head">
+              <h2>Detalle del pedido</h2>
+              <span class="section-sub" id="order-count-2">0 productos</span>
+            </div>
+            <div id="cart-lines" class="order-lines"></div>
+            <button id="confirm-2" class="btn pay-btn block" type="button" disabled>
+              Pagar
+            </button>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <section id="ticket-print" class="ticket-print"></section>
+
+    <script src="/shared/js/api.js"></script>
+    <script src="/pos/js/pos.js"></script>
+  </body>
+</html>

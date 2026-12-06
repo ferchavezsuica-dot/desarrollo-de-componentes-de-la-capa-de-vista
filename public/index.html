@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SURTIA · Launcher</title>
+    <link rel="stylesheet" href="/shared/css/base.css" />
+  </head>
+  <body class="launcher-page">
+    <header class="launcher-topbar">
+      <div class="launcher-brand">
+        <span class="logo-mark" data-icon="logo"></span>
+        <span>SURTIA</span>
+      </div>
+      <div class="row">
+        <div class="user-chip">
+          <span class="avatar" id="user-avatar">—</span>
+          <span class="user-meta">
+            <strong id="user-name">—</strong>
+            <small id="user-role">—</small>
+          </span>
+        </div>
+        <button id="logout" class="btn secondary small" type="button">Salir</button>
+      </div>
+    </header>
+
+    <main class="launcher-main">
+      <div class="launcher-hero">
+        <div>
+          <span class="eyebrow">Panel de acceso</span>
+          <h1>¿Qué módulo abrimos hoy?</h1>
+          <p class="muted">
+            Elige la caja para vender o el back office para administrar.
+          </p>
+          <div class="store-pills" id="store-info">Cargando tiendas…</div>
+        </div>
+      </div>
+
+      <div class="module-grid">
+        <a id="card-pos" class="module-card pos" href="/pos/">
+          <div class="module-top">
+            <span class="module-icon" data-icon="cart"></span>
+            <span class="badge success">Caja y ventas</span>
+          </div>
+          <div>
+            <h2>POS.NET</h2>
+            <p>
+              Escanea, arma el carrito, cobra en efectivo o con Yape/Plin/Tarjeta y emite
+              el comprobante interno.
+            </p>
+          </div>
+          <div class="module-meta">
+            <span class="badge">Teclado primero</span>
+            <span class="badge info">Caja rápida</span>
+          </div>
+        </a>
+
+        <a id="card-rms" class="module-card rms hidden" href="/rms/">
+          <div class="module-top">
+            <span class="module-icon" data-icon="box"></span>
+            <span class="badge warning">Solo Administrador</span>
+          </div>
+          <div>
+            <h2>RMS.NET</h2>
+            <p>
+              Gestiona inventario, productos, compras, pedidos, proveedores, caja,
+              usuarios y reportes.
+            </p>
+          </div>
+          <div class="module-meta">
+            <span class="badge">Back office</span>
+            <span class="badge info">Reportes</span>
+          </div>
+        </a>
+      </div>
+
+      <p id="error" class="error mt"></p>
+    </main>
+
+    <footer class="launcher-footer">
+      SURTIA · suite de gestión para tiendas de abarrotes · comprobante interno no fiscal
+    </footer>
+
+    <script src="/shared/js/api.js"></script>
+    <script src="/shared/js/launcher.js"></script>
+  </body>
+</html>
