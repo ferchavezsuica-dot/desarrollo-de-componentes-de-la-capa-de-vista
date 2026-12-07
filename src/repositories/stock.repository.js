@@ -5,7 +5,7 @@ const { pool } = require('../db/pool');
 async function listStock(idTienda) {
   const [rows] = await pool.query(
     `SELECT s.id_tienda, s.id_lote, s.id_producto, s.cantidad,
-            p.codigo, p.nombre, p.stock_minimo,
+            p.codigo, p.nombre, p.stock_minimo, p.imagen_url,
             l.codigo_lote, l.fecha_vencimiento
        FROM v_stock_actual s
        JOIN producto p ON p.id_producto = s.id_producto
@@ -35,7 +35,7 @@ async function kardex(filters) {
   const [rows] = await pool.query(
     `SELECT k.id_movimiento, k.fecha_hora, k.origen, k.id_documento,
             k.id_tienda, k.id_lote, k.id_producto, k.tipo, k.cantidad,
-            k.id_usuario, p.codigo, p.nombre, l.codigo_lote
+            k.id_usuario, p.codigo, p.nombre, p.imagen_url, l.codigo_lote
        FROM v_kardex k
        JOIN producto p ON p.id_producto = k.id_producto
        JOIN lote l ON l.id_lote = k.id_lote
@@ -121,6 +121,27 @@ async function findLoteById(conn, idLote) {
   return rows[0] || null;
 }
 
+async function findLoteByProductoCodigo(conn, idProducto, codigoLote) {
+  const [rows] = await conn.query(
+    `SELECT id_lote, id_producto, codigo_lote, fecha_vencimiento
+       FROM lote
+      WHERE id_producto = ? AND codigo_lote = ?
+      LIMIT 1
+      FOR UPDATE`,
+    [idProducto, codigoLote],
+  );
+  return rows[0] || null;
+}
+
+async function createLote(conn, data) {
+  const [result] = await conn.query(
+    `INSERT INTO lote (id_producto, codigo_lote, fecha_vencimiento)
+     VALUES (?, ?, ?)`,
+    [data.id_producto, data.codigo_lote, data.fecha_vencimiento || null],
+  );
+  return result.insertId;
+}
+
 module.exports = {
   listStock,
   kardex,
@@ -131,4 +152,6 @@ module.exports = {
   lockLotesByIds,
   stockByLots,
   findLoteById,
+  findLoteByProductoCodigo,
+  createLote,
 };

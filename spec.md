@@ -72,8 +72,10 @@ la asignación del usuario a la tienda con FK compuesta.
 ### RF-02 — Productos y precios
 
 CRUD de productos con código único, código de barras opcional y único, unidad de
-medida, costo, precio y `stock_minimo`. `producto.precio` y `producto.costo` son
-los valores vigentes; los precios/costos históricos se guardan en los detalles.
+medida, costo, precio, `stock_minimo` e imagen opcional (`imagen_url`).
+`producto.precio` y `producto.costo` son los valores vigentes; los precios/costos
+históricos se guardan en los detalles. Al crear un producto se puede registrar
+stock inicial por tienda mediante ajustes de entrada.
 
 ### RF-03 — Stock y kardex
 

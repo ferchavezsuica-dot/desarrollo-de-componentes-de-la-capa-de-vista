@@ -1,5 +1,13 @@
 import { it, expect, beforeAll } from 'vitest';
-import { app, describeDb, request, login, deactivateProduct } from '../helpers.js';
+import {
+  app,
+  db,
+  describeDb,
+  request,
+  login,
+  deactivateProduct,
+  getStock,
+} from '../helpers.js';
 
 describeDb('Productos (CA1)', () => {
   let admin;
@@ -38,6 +46,54 @@ describeDb('Productos (CA1)', () => {
     expect(found.stock_minimo).toBe(9);
 
     await deactivateProduct(response.body.id_producto);
+  });
+
+  it('crea un producto con imagen y stock inicial en varias tiendas', async () => {
+    const codigo = `STK-${Date.now()}`;
+    const response = await admin.post('/api/productos').send({
+      codigo,
+      nombre: 'Producto con stock inicial',
+      id_unidad: 1,
+      precio: 8,
+      imagen_url: '/uploads/productos/demo.png',
+      stock_inicial: [
+        { id_tienda: 1, cantidad: 5, codigo_lote: `INI1-${codigo}` },
+        { id_tienda: 2, cantidad: 7, codigo_lote: `INI2-${codigo}` },
+      ],
+    });
+
+    expect(response.status).toBe(201);
+    expect(response.body.imagen_url).toBe('/uploads/productos/demo.png');
+    expect(response.body.tiendas).toContain('Tienda Principal');
+    expect(response.body.tiendas).toContain('Tienda Norte');
+
+    const lotes = await db.query(
+      'SELECT id_lote, codigo_lote FROM lote WHERE id_producto = ? ORDER BY id_lote',
+      [response.body.id_producto],
+    );
+    expect(lotes).toHaveLength(2);
+    const lote1 = lotes.find((lote) => lote.codigo_lote === `INI1-${codigo}`);
+    const lote2 = lotes.find((lote) => lote.codigo_lote === `INI2-${codigo}`);
+    expect(await getStock(1, lote1.id_lote)).toBe(5);
+    expect(await getStock(2, lote2.id_lote)).toBe(7);
+
+    await deactivateProduct(response.body.id_producto);
+  });
+
+  it('rechaza dos veces la misma tienda en el stock inicial', async () => {
+    const codigo = `STKDUP-${Date.now()}`;
+    const response = await admin.post('/api/productos').send({
+      codigo,
+      nombre: 'Producto duplicado de tienda',
+      id_unidad: 1,
+      precio: 5,
+      stock_inicial: [
+        { id_tienda: 1, cantidad: 2 },
+        { id_tienda: 1, cantidad: 3 },
+      ],
+    });
+
+    expect(response.status).toBe(400);
   });
 
   it('el Empleado no recibe costos ni puede crear productos', async () => {

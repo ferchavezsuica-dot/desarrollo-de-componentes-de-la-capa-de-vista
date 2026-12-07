@@ -46,8 +46,9 @@
             <select id="id_proveedor" required></select>
           </div>
           <div class="field">
-            <label for="id_pedido">Pedido (opcional)</label>
+            <label for="id_pedido">Vincular a pedido (opcional)</label>
             <select id="id_pedido"><option value="">Sin pedido</option></select>
+            <div class="small muted mt">Si eliges un pedido, la compra lo marcará como RECIBIDO.</div>
           </div>
           <div class="field">
             <label>Productos</label>

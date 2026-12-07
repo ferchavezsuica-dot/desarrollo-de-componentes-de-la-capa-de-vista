@@ -322,6 +322,91 @@
   font-weight: 800;
   font-size: 0.78rem;
   flex: 0 0 auto;
+  overflow: hidden;
+}
+
+.product-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.product-thumb.sm {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  font-size: 0.68rem;
+}
+
+.file-input {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.file-input-native {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  opacity: 0;
+  overflow: hidden;
+}
+
+.image-preview {
+  width: 100%;
+  max-width: 240px;
+  margin-top: 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface-alt);
+}
+
+.image-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.stock-inicial {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.store-stock-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+  padding: 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+
+.store-fields {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) 138px;
+  gap: 0.4rem;
+}
+
+.store-check-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.store-check-label input {
+  width: auto;
+}
+
+.store-stock-row input:not([type='checkbox']) {
+  padding: 0.45rem 0.5rem;
+  font-size: 0.8rem;
 }
 
 .product-cell strong {
@@ -483,6 +568,14 @@
 
   .item-grid {
     grid-template-columns: 1fr;
+  }
+
+  .store-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .store-fields .store-vence {
+    grid-column: 1 / -1;
   }
 }
 

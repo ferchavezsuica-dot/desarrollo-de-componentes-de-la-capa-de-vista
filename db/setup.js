@@ -33,6 +33,21 @@ async function countBaseTables(conn) {
   return Number(rows[0].total);
 }
 
+async function ensureProductoImagenColumn(conn) {
+  const [rows] = await conn.query(
+    `SELECT column_name
+       FROM information_schema.columns
+      WHERE table_schema = ? AND table_name = 'producto' AND column_name = 'imagen_url'`,
+    [DB_NAME],
+  );
+  if (rows.length === 0) {
+    await conn.query(
+      'ALTER TABLE producto ADD COLUMN imagen_url VARCHAR(500) NULL AFTER stock_minimo',
+    );
+    console.log('[db] columna producto.imagen_url agregada');
+  }
+}
+
 async function ensureAppUser(conn) {
   if (APP_USER === ADMIN_USER) return;
   const user = mysql.escape(APP_USER);
@@ -87,6 +102,7 @@ async function main() {
       console.log(`[db] esquema existente (${existing} tablas); se omite schema.sql`);
     }
 
+    await ensureProductoImagenColumn(admin);
     await admin.query(readSql(SEED_FILE));
     console.log('[db] seed aplicado');
 

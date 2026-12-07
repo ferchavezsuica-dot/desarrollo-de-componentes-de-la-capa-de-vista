@@ -130,7 +130,7 @@ deben reflejarse en el informe:
 
 ### Calidad y pruebas
 
-- **53 pruebas automatizadas en verde:** 46 de integración y 7 unitarias.
+- **60 pruebas automatizadas en verde:** 53 de integración y 7 unitarias.
 - Se verifican los criterios de aceptación **CA1 a CA6**.
 - Se prueba el esquema: 18 tablas, 7 vistas, ausencia de tablas `stock`/`kardex`
   y ausencia de columnas derivadas.
@@ -161,7 +161,7 @@ deben reflejarse en el informe:
 - Reemplaza la descripción de “proyecto por desarrollar” por una síntesis del
   proyecto **implementado**.
 - Menciona que se completaron MVP 1 y MVP 2, que la base tiene 18 tablas y 7
-  vistas, que se rediseñaron POS.NET y RMS.NET y que se validó con 53 pruebas.
+  vistas, que se rediseñaron POS.NET y RMS.NET y que se validó con 60 pruebas.
 - Mantén la extensión aproximada de un resumen y actualiza las palabras clave si
   corresponde.
 - No inventes métricas de negocio (ventas reales, ahorro económico, reducción de
@@ -280,7 +280,7 @@ Actualiza o inserta, según corresponda:
 9. **Tabla adicional de trazabilidad RF/HU/MVP/estado/evidencia:** insértala en
    la sección 2, antes o después de la Tabla 1, y renumera.
 10. **Tabla adicional de pruebas:** insértala en 3.4 o 4.2 con la matriz
-    CA1–CA6, 46 pruebas de integración y 7 unitarias. Renumera.
+    CA1–CA6, 53 pruebas de integración y 7 unitarias. Renumera.
 
 ## Reglas de redacción
 
@@ -310,6 +310,6 @@ Entrega:
 3. Una lista de tablas y figuras actualizadas o insertadas.
 4. Una lista de pendientes reales, si existen (por ejemplo, medición formal de
    rendimiento o evidencias de ceremonias Scrum).
-5. Una verificación final de coherencia: 18 tablas, 7 vistas, 53 pruebas,
+5. Una verificación final de coherencia: 18 tablas, 7 vistas, 60 pruebas,
    MVP 1 y MVP 2 implementados, sin documentos fiscales y sin devoluciones
    parciales.

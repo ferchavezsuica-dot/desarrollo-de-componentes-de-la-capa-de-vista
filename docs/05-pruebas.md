@@ -39,7 +39,7 @@ npm run test:coverage
 3. **Esquema**: consultas a `information_schema` para validar tablas, vistas y
    ausencia de columnas derivadas.
 
-Resultado actual: **46 pruebas de integración + 7 unitarias** en verde.
+Resultado actual: **60 pruebas en total: 53 de integración + 7 unitarias** en verde.
 
 ## Criterios de aceptación
 

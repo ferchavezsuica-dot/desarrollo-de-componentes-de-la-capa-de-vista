@@ -16,6 +16,15 @@
   let user;
   let tiendaId = null;
   let stockRows = [];
+  let kardexRows = [];
+  let busqueda = '';
+
+  function productInitial(name) {
+    return String(name || '?')
+      .trim()
+      .charAt(0)
+      .toUpperCase();
+  }
 
   (async function init() {
     try {
@@ -102,12 +111,25 @@
       .map((t) => `<option value="${t.id_tienda}">${escapeHtml(t.nombre)}</option>`)
       .join('');
     tiendaId = Number(tiendas[0].id_tienda);
+    busqueda = new URLSearchParams(window.location.search).get('buscar') || '';
+
+    function filtrar(rows) {
+      const term = busqueda.trim().toLowerCase();
+      if (!term) return rows;
+      return rows.filter((row) =>
+        [row.codigo, row.nombre]
+          .filter(Boolean)
+          .some((value) => String(value).toLowerCase().includes(term)),
+      );
+    }
 
     function renderStock() {
       const container = document.getElementById('stock-table');
-      if (!stockRows.length) {
-        container.innerHTML =
-          '<p class="muted" style="padding:1rem">Sin stock registrado.</p>';
+      const filtrados = filtrar(stockRows);
+      if (!filtrados.length) {
+        container.innerHTML = `<p class="muted" style="padding:1rem">${
+          busqueda ? 'Sin resultados para la búsqueda.' : 'Sin stock registrado.'
+        }</p>`;
         lotSelect.innerHTML = '';
         return;
       }
@@ -121,7 +143,7 @@
             </tr>
           </thead>
           <tbody>
-            ${stockRows
+            ${filtrados
               .map((row) => {
                 const bajo = Number(row.cantidad) <= Number(row.stock_minimo);
                 const dias = daysUntil(row.fecha_vencimiento);
@@ -133,7 +155,19 @@
                       : { cls: 'success', label: 'OK' };
                 return `
                 <tr>
-                  <td>${escapeHtml(row.nombre)}</td>
+                  <td>
+                    <div class="product-cell">
+                      <span class="product-thumb sm">${
+                        row.imagen_url
+                          ? `<img src="${escapeHtml(row.imagen_url)}" alt="${escapeHtml(row.nombre)}" />`
+                          : escapeHtml(productInitial(row.nombre))
+                      }</span>
+                      <div>
+                        <strong>${escapeHtml(row.nombre)}</strong>
+                        <span>${escapeHtml(row.codigo)}</span>
+                      </div>
+                    </div>
+                  </td>
                   <td>${escapeHtml(row.codigo_lote)}</td>
                   <td>${row.fecha_vencimiento ? escapeHtml(row.fecha_vencimiento) : '—'}</td>
                   <td class="text-right">${Number(row.cantidad)}</td>
@@ -146,7 +180,7 @@
         </table>
       `;
 
-      lotSelect.innerHTML = stockRows
+      lotSelect.innerHTML = filtrados
         .map(
           (row) =>
             `<option value="${row.id_lote}">${escapeHtml(row.nombre)} · ${escapeHtml(
@@ -158,9 +192,11 @@
 
     function renderKardex(rows) {
       const container = document.getElementById('kardex-table');
-      if (!rows.length) {
-        container.innerHTML =
-          '<p class="muted" style="padding:1rem">Sin movimientos.</p>';
+      const filtrados = filtrar(rows);
+      if (!filtrados.length) {
+        container.innerHTML = `<p class="muted" style="padding:1rem">${
+          busqueda ? 'Sin resultados para la búsqueda.' : 'Sin movimientos.'
+        }</p>`;
         return;
       }
       container.innerHTML = `
@@ -172,13 +208,22 @@
             </tr>
           </thead>
           <tbody>
-            ${rows
+            ${filtrados
               .map(
                 (row) => `
               <tr>
                 <td>${escapeHtml(row.fecha_hora)}</td>
                 <td>${escapeHtml(row.origen)}</td>
-                <td>${escapeHtml(row.nombre)}</td>
+                <td>
+                  <div class="product-cell">
+                    <span class="product-thumb sm">${
+                      row.imagen_url
+                        ? `<img src="${escapeHtml(row.imagen_url)}" alt="${escapeHtml(row.nombre)}" />`
+                        : escapeHtml(productInitial(row.nombre))
+                    }</span>
+                    <strong>${escapeHtml(row.nombre)}</strong>
+                  </div>
+                </td>
                 <td>${escapeHtml(row.codigo_lote)}</td>
                 <td><span class="badge ${row.tipo === 'ENTRADA' ? 'success' : 'danger'}">${escapeHtml(row.tipo)}</span></td>
                 <td class="text-right">${Number(row.cantidad)}</td>
@@ -197,8 +242,8 @@
     }
 
     async function loadKardex() {
-      const rows = await SurtiaApi.get('/stock/kardex?tienda_id=' + tiendaId);
-      renderKardex(rows);
+      kardexRows = await SurtiaApi.get('/stock/kardex?tienda_id=' + tiendaId);
+      renderKardex(kardexRows);
     }
 
     async function loadAll() {
@@ -216,6 +261,12 @@
     });
 
     document.getElementById('refresh').addEventListener('click', loadAll);
+
+    window.addEventListener('surtia:product-search', (event) => {
+      busqueda = event.detail && event.detail.q ? event.detail.q : '';
+      renderStock();
+      renderKardex(kardexRows);
+    });
 
     ajusteForm.addEventListener('submit', async (event) => {
       event.preventDefault();

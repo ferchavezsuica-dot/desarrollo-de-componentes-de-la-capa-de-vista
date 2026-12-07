@@ -161,7 +161,11 @@
         return `
           <article class="product-card${agotado ? ' out-of-stock' : ''}" data-id="${id}">
             <div class="product-media">
-              <span class="product-glyph">${escapeHtml(productInitial(product.nombre))}</span>
+              ${
+                product.imagen_url
+                  ? `<img src="${escapeHtml(product.imagen_url)}" alt="${escapeHtml(product.nombre)}" />`
+                  : `<span class="product-glyph">${escapeHtml(productInitial(product.nombre))}</span>`
+              }
               <span class="product-price">${money(product.precio)}</span>
             </div>
             <div class="product-body">

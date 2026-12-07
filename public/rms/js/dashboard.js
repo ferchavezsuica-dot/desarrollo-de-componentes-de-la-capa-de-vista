@@ -157,7 +157,11 @@
             <tr>
               <td>
                 <div class="product-cell">
-                  <span class="product-thumb">${escapeHtml(productInitial(row.nombre))}</span>
+                  <span class="product-thumb">${
+                    row.imagen_url
+                      ? `<img src="${escapeHtml(row.imagen_url)}" alt="${escapeHtml(row.nombre)}" />`
+                      : escapeHtml(productInitial(row.nombre))
+                  }</span>
                   <div>
                     <strong>${escapeHtml(row.nombre)}</strong>
                     <span>${escapeHtml(row.codigo || '—')}</span>

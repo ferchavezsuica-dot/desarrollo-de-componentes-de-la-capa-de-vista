@@ -22,6 +22,7 @@ const pedidosRoutes = require('./routes/pedidos.routes');
 const reportesRoutes = require('./routes/reportes.routes');
 const usuariosRoutes = require('./routes/usuarios.routes');
 const cajaRoutes = require('./routes/caja.routes');
+const uploadsRoutes = require('./routes/uploads.routes');
 
 const app = express();
 
@@ -48,6 +49,7 @@ apiRouter.use('/pedidos', pedidosRoutes);
 apiRouter.use('/reportes', reportesRoutes);
 apiRouter.use('/usuarios', usuariosRoutes);
 apiRouter.use('/caja', cajaRoutes);
+apiRouter.use('/uploads', uploadsRoutes);
 
 app.use('/api/auth', authRoutes);
 app.use('/api', authenticate, apiRouter);

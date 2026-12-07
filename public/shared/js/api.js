@@ -12,13 +12,21 @@
   async function request(path, options) {
     const opts = options || {};
     const headers = Object.assign({}, opts.headers);
-    if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
+    const isFormData = typeof FormData !== 'undefined' && opts.body instanceof FormData;
+    if (opts.body !== undefined && !isFormData) {
+      headers['Content-Type'] = 'application/json';
+    }
 
     const response = await fetch(API_BASE + path, {
       method: opts.method || 'GET',
       credentials: 'include',
       headers,
-      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+      body:
+        opts.body !== undefined
+          ? isFormData
+            ? opts.body
+            : JSON.stringify(opts.body)
+          : undefined,
     });
 
     if (response.status === 401 && !isLoginPage()) {
@@ -48,6 +56,7 @@
     post: (path, body) => request(path, { method: 'POST', body }),
     put: (path, body) => request(path, { method: 'PUT', body }),
     patch: (path, body) => request(path, { method: 'PATCH', body }),
+    upload: (path, formData) => request(path, { method: 'POST', body: formData }),
     del: (path) => request(path, { method: 'DELETE' }),
     async me() {
       const data = await request('/auth/me');

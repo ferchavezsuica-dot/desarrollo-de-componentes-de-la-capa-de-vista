@@ -62,6 +62,17 @@ describeDb('Esquema de base de datos', () => {
     expect(rows.length).toBe(0);
   });
 
+  it('producto tiene la columna imagen_url', async () => {
+    const rows = await db.query(
+      `SELECT LOWER(column_name) AS name
+         FROM information_schema.columns
+        WHERE table_schema = ? AND LOWER(table_name) = 'producto'`,
+      [DB_NAME],
+    );
+    const columns = rows.map((row) => row.name);
+    expect(columns).toContain('imagen_url');
+  });
+
   it('stock_minimo vive en producto', async () => {
     const rows = await db.query(
       `SELECT LOWER(column_name) AS name

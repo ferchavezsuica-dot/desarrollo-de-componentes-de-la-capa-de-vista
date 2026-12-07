@@ -63,13 +63,28 @@ Limpia la cookie. `204`.
     "id_unidad": 1,
     "costo": 3.5,
     "precio": 5.0,
-    "stock_minimo": 10
+    "stock_minimo": 10,
+    "imagen_url": "/uploads/productos/archivo.jpg",
+    "stock_inicial": [
+      {
+        "id_tienda": 1,
+        "cantidad": 20,
+        "codigo_lote": "INICIAL-P001",
+        "fecha_vencimiento": "2027-12-31"
+      }
+    ]
   }
   ```
+  `stock_inicial` es opcional en la API, pero el formulario web exige al menos
+  una tienda al crear un producto. Cada entrada genera un ajuste `CORRECCION`.
 - `PUT /api/productos/:id` (Admin)
+- `POST /api/uploads/productos` (Admin, multipart/form-data, campo `archivo`)
+  Acepta JPG, PNG o WebP de hasta 2 MB. Devuelve `{ "url": "/uploads/productos/..." }`.
 - `DELETE /api/productos/:id` (Admin, desactiva)
 - `GET /api/productos/buscar?q=&tienda_id=` (POS/RMS)
   Devuelve productos con stock por lote; el Empleado no recibe `costo`.
+- La búsqueda del topbar de RMS está disponible en Productos y Stock/Kardex y
+  filtra por código, código de barras o nombre. POS mantiene su buscador propio.
 
 ## Stock
 

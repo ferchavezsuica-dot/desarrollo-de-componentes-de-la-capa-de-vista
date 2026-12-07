@@ -13,8 +13,8 @@ según el rol (**ADMINISTRADOR** / **EMPLEADO**).
 
 ## Alcance implementado
 
-- **MVP 1:** autenticación, launcher, catálogo, unidades, tiendas, stock/kardex,
-  ajustes, POS con efectivo, reportes y usuarios.
+- **MVP 1:** autenticación, launcher, catálogo con imágenes, unidades, tiendas,
+  stock inicial por tienda, stock/kardex, ajustes, POS con efectivo, reportes y usuarios.
 - **MVP 2:** proveedores, compras con lotes, pedidos a proveedores, caja
   (apertura/cierre), Yape/Plin/tarjeta y anulación total de ventas con reposición
   de stock.
@@ -28,8 +28,81 @@ según el rol (**ADMINISTRADOR** / **EMPLEADO**).
 - POS con grilla de productos, panel de pedido, medios de pago y ticket.
 - RMS con dashboard de inventario, gráfico de entradas/salidas y estados
   `Óptimo`, `Por vencer`, `Vencido` y `Stock bajo`.
+- Buscador de productos por código/nombre en Productos, Stock/Kardex y POS.
+- Imágenes de producto y stock inicial por tienda al crear un producto.
 - Tokens y componentes compartidos en `public/shared/css/base.css`; estilos
   específicos en `public/rms/css/rms.css` y `public/pos/css/pos.css`.
+
+## Repositorio y CI
+
+- Repositorio: <https://github.com/ferchavezsuica-dot/desarrollo-de-componentes-de-la-capa-de-vista>
+- Workflow: `.github/workflows/ci.yml`
+- En cada push o pull request a `main` se ejecuta: `npm ci`, `npm run lint`,
+  `npm run format:check`, `npm run db:setup` y `npm test` con MariaDB 11.
+- Estado local verificado: **60 pruebas** (53 de integración + 7 unitarias).
+- `.env` no se versiona; solo se publica `.env.example`.
+
+## Compartir con compañeros
+
+El túnel **no arranca la aplicación**: solo expone un servidor que ya está
+corriendo. Primero verifica en la máquina que va a compartir:
+
+```bash
+npm start
+curl http://localhost:3000/api/health
+```
+
+Debe responder `{"status":"ok",...}`. Si no responde, revisa MariaDB/MySQL,
+`.env` y `npm run db:setup` antes de crear el túnel.
+
+### Opción recomendada: Cloudflare Tunnel
+
+Instala `cloudflared`:
+
+- Fedora/Linux: descarga el binario desde
+  <https://github.com/cloudflare/cloudflared/releases> o usa el paquete de tu
+  distribución.
+- macOS: `brew install cloudflared`
+- Windows: `winget install --id Cloudflare.cloudflared`
+
+Luego ejecuta, con la app ya corriendo:
+
+```bash
+cloudflared tunnel --url http://localhost:3000
+```
+
+Cloudflare mostrará una URL similar a
+`https://nombre-aleatorio.trycloudflare.com`. Comparte esa URL.
+
+### Alternativa: túnel SSH de localhost.run
+
+```bash
+ssh -R 80:localhost:3000 nokey@localhost.run
+```
+
+Muestra una URL similar a `https://xxxxxxxx.app.lhr.life`. Es más lento y la
+URL cambia al reconectar.
+
+### Consideraciones
+
+- La computadora debe permanecer encendida y con `npm start` ejecutándose.
+- Si el túnel muestra `no tunnel`, `502` o `connection refused`, la app no está
+  corriendo en `localhost:3000` o la base de datos no está disponible.
+- La URL cambia al cerrar el túnel. Para una URL estable se necesita un túnel
+  con nombre de Cloudflare, un dominio propio o desplegar en un hosting.
+- Todos usan la misma base de datos. Para pruebas, usa una base descartable o
+  `npm run db:reset` si no necesitas los datos actuales.
+- No compartas `.env` ni abras la base de datos a Internet.
+
+## Informe actualizado
+
+- `docs/informe_actualizado.md`: fuente completa del informe con los cambios del
+  proyecto.
+- `docs/Informe_Individual_parcial_definitivo_actualizado.docx`: versión DOCX de
+  contenido generada desde el Markdown.
+- `docs/informe_cambios.md`: registro de cambios aplicados y pendientes reales.
+- `docs/media/`: figuras del informe.
+- El `.docx` original **no** se modificó.
 
 ## Requisitos
 
@@ -78,6 +151,7 @@ surtia/
 ├─ spec.md              Fuente de verdad del producto
 ├─ plan.md              Plan técnico
 ├─ tasks.md             Tareas y trazabilidad académica
+├─ .github/workflows/   CI con MariaDB, lint, formato y pruebas
 ├─ docs/                Requisitos, modelo, arquitectura, API, pruebas, ADRs
 ├─ db/                  schema.sql, seed.sql, setup.js
 ├─ src/                 Backend Express (rutas, controladores, servicios, repos)
@@ -103,6 +177,9 @@ El Empleado no accede a RMS, costos ni reportes.
 - `docs/03-arquitectura.md`
 - `docs/04-api.md`
 - `docs/05-pruebas.md`
+- `docs/prompt_actualizacion_informe.md`
+- `docs/informe_actualizado.md`
+- `docs/informe_cambios.md`
 - `docs/decisiones/ADR-001..004`
 
 ## Nota

@@ -3,6 +3,7 @@
   'use strict';
 
   const { escapeHtml, icon } = Surtia;
+  const SEARCH_PAGES = new Set(['productos', 'stock']);
 
   const NAV_GROUPS = [
     {
@@ -106,10 +107,14 @@
         </div>
       </div>
       <div class="rms-topbar-right">
-        <label class="search-pill rms-search">
-          ${icon('search', 16)}
-          <input id="global-search" type="search" placeholder="Buscar productos…" autocomplete="off" />
-        </label>
+        ${
+          SEARCH_PAGES.has(opts.active)
+            ? `<label class="search-pill rms-search">
+                 ${icon('search', 16)}
+                 <input id="global-search" type="search" placeholder="Buscar producto por código o nombre…" autocomplete="off" />
+               </label>`
+            : ''
+        }
         <a class="icon-btn plain" href="/" title="Launcher">${icon('grid', 18)}</a>
         <button id="notif" class="icon-btn plain" type="button" title="Pedidos">
           ${icon('bell', 18)}
@@ -150,12 +155,32 @@
     });
 
     const search = document.getElementById('global-search');
-    search.addEventListener('keydown', (event) => {
-      if (event.key !== 'Enter') return;
-      const query = search.value.trim();
-      window.location.href =
-        '/rms/productos.html' + (query ? '?buscar=' + encodeURIComponent(query) : '');
-    });
+    if (search) {
+      const params = new URLSearchParams(window.location.search);
+      const initialQuery = params.get('buscar') || '';
+      if (initialQuery) search.value = initialQuery;
+
+      let timer = null;
+      const emitSearch = () => {
+        window.dispatchEvent(
+          new CustomEvent('surtia:product-search', {
+            detail: { q: search.value.trim() },
+          }),
+        );
+      };
+
+      search.addEventListener('input', () => {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(emitSearch, 220);
+      });
+
+      search.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter') return;
+        event.preventDefault();
+        window.clearTimeout(timer);
+        emitSearch();
+      });
+    }
 
     return user;
   }

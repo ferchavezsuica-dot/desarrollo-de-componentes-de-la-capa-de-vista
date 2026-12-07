@@ -4,8 +4,15 @@ const { pool } = require('../db/pool');
 
 const BASE_SELECT = `
   SELECT p.id_producto, p.codigo, p.codigo_barras, p.nombre, p.id_unidad,
-         p.costo, p.precio, p.stock_minimo, p.activo, p.created_at, p.updated_at,
-         u.nombre AS unidad, u.abreviatura AS unidad_abreviatura
+         p.costo, p.precio, p.stock_minimo, p.imagen_url,
+         p.activo, p.created_at, p.updated_at,
+         u.nombre AS unidad, u.abreviatura AS unidad_abreviatura,
+         COALESCE((
+           SELECT GROUP_CONCAT(DISTINCT t.nombre ORDER BY t.nombre SEPARATOR ', ')
+             FROM v_stock_actual s
+             JOIN tienda t ON t.id_tienda = s.id_tienda
+            WHERE s.id_producto = p.id_producto AND s.cantidad > 0
+         ), '') AS tiendas
     FROM producto p
     JOIN unidad_medida u ON u.id_unidad = p.id_unidad
 `;
@@ -32,8 +39,9 @@ async function findByIds(conn, ids) {
 async function create(conn, data) {
   const [result] = await conn.query(
     `INSERT INTO producto
-       (codigo, codigo_barras, nombre, id_unidad, costo, precio, stock_minimo, activo)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+       (codigo, codigo_barras, nombre, id_unidad, costo, precio, stock_minimo,
+        imagen_url, activo)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       data.codigo,
       data.codigo_barras || null,
@@ -42,6 +50,7 @@ async function create(conn, data) {
       data.costo ?? 0,
       data.precio,
       data.stock_minimo ?? 0,
+      data.imagen_url || null,
       data.activo !== false,
     ],
   );
@@ -57,6 +66,7 @@ async function update(conn, id, fields) {
     costo: 'costo',
     precio: 'precio',
     stock_minimo: 'stock_minimo',
+    imagen_url: 'imagen_url',
     activo: 'activo',
   };
   const sets = [];
@@ -83,7 +93,7 @@ async function search(q, idTienda) {
   const term = `%${q || ''}%`;
   const [rows] = await pool.query(
     `SELECT p.id_producto, p.codigo, p.codigo_barras, p.nombre, p.id_unidad,
-            p.costo, p.precio, p.stock_minimo, p.activo,
+            p.costo, p.precio, p.stock_minimo, p.imagen_url, p.activo,
             u.nombre AS unidad, u.abreviatura AS unidad_abreviatura,
             s.id_lote, s.cantidad AS cantidad_lote,
             l.codigo_lote, l.fecha_vencimiento

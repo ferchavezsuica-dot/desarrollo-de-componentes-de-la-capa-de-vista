@@ -108,3 +108,12 @@
 | T12   | Redactar documentación técnica y ADRs.                        | E9    |      2 |
 
 **Total: 12 tareas, 33 puntos.** No agregar tareas académicas sin aprobación.
+
+## Ajustes posteriores (catálogo y búsqueda)
+
+| ID  | Descripción                                                                | Estado |
+| --- | -------------------------------------------------------------------------- | ------ |
+| A1  | Agregar `producto.imagen_url`, endpoint de subida y migración idempotente. | Hecho  |
+| A2  | Permitir stock inicial por tienda al crear un producto.                    | Hecho  |
+| A3  | Agregar búsqueda por código/nombre en Productos, Stock/Kardex y POS.       | Hecho  |
+| A4  | Mostrar imágenes en Productos, POS, Dashboard y Stock/Kardex.              | Hecho  |
